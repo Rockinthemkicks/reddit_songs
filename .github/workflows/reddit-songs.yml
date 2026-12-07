@@ -1,0 +1,47 @@
+name: Reddit Songs agent
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # checks Telegram every 30 min (see README for faster options)
+  workflow_dispatch: {}       # "Run workflow" button for an instant check
+
+concurrency:
+  group: reddit-songs
+  cancel-in-progress: false
+
+permissions:
+  contents: write  # to save data/history.json (genre variety memory)
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+
+      - name: Check Telegram and make songs
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: python -m agent.main
+
+      - name: Save history
+        run: |
+          if ! git diff --quiet data/history.json; then
+            git config user.name "reddit-songs-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add data/history.json
+            git commit -m "Update song history"
+            git push
+          fi
