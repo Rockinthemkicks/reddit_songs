@@ -25,7 +25,8 @@ OWNER_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
 HELP = ("Send me a Reddit post as screenshots (post + top comments), pasted text, or both.\n"
         "Send several screenshots together as one album.\n"
         "Optional: add a line like  style: sea shanty  to pick the genre.\n"
-        "Reddit links alone won't work - Reddit blocks bots from reading them, so include screenshots or text.")
+        "Reddit links alone won't work - Reddit blocks bots from reading them, so include screenshots or text.\n"
+        "Teach me: send  feedback: <what worked or didn't>  and the songwriter will use it.")
 
 
 def load_history():
@@ -128,6 +129,11 @@ def handle_request(messages, tmpdir):
     if text.lower() in ("/start", "/help", "help"):
         tg.send_message(chat_id, HELP)
         return
+    fb = re.match(r"^(?:/learn|feedback:)\s*(.+)", text, re.I | re.S)
+    if fb and not images:  # "feedback: the country ones do best" becomes a lesson for the songwriter
+        print(f"[learn] Owner feedback: {fb.group(1).strip()[:400]}")
+        tg.send_message(chat_id, "Noted 📝 The songwriter will use that from now on.", reply_to)
+        return
     body, _ = split_style(text)
     only_link = bool(re.fullmatch(r"https?://\S+", body)) and not images
     if not images and (not body or only_link):
@@ -137,12 +143,14 @@ def handle_request(messages, tmpdir):
     song, mp3, mp4 = make_song(images, text, notify=lambda msg: tg.send_message(chat_id, msg, reply_to))
     if song.get("skip"):
         tg.send_message(chat_id, f"Skipped this one: {song.get('skip_reason', 'not a good fit')}", reply_to)
+        print(f"[report] did: turned down a post: {song.get('skip_reason', 'not a good fit')}")
         return
     tg.send_video(chat_id, mp4, caption=song["caption"])
     tg.send_audio(chat_id, mp3, title=song["song_title"])
     credits = "\n".join(f"{c.get('user', '')}: {c['text']}" for c in song.get("featured_comments", []))
     tg.send_message(chat_id, "Ready to post ✅ Caption is on the video above.\n\n"
                     f"Featured comments (credit them!):\n{credits or '-'}")
+    print(f"[report] did: made \"{song['song_title']}\" ({song.get('genre', '?')})")
 
 
 def run_telegram():
@@ -159,6 +167,7 @@ def run_telegram():
             handle_request(msgs, tmpdir)
         except Exception as e:  # report errors back to the chat
             print("Error:", e)
+            print(f"[report] blocked: a song request failed: {str(e)[:200]}")
             try:
                 tg.send_message(msgs[0]["chat"]["id"], f"⚠️ Something went wrong: {e}",
                                 msgs[0]["message_id"])
