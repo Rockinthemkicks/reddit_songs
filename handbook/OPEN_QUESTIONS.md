@@ -2,4 +2,4 @@
 
 Conflicting instructions and questions for the owner. Answered ones move to team_log/decisions.md.
 
-{bl(x['questions'])}
+- Which account/platforms will these be posted on?
