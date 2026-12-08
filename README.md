@@ -14,6 +14,13 @@ It keeps a genre history (`data/history.json`) so songs don't all sound the same
 
 > **Why screenshots instead of auto-scraping?** Reddit ended self-service API access (Nov 2025) and stopped accepting new API requests and turned off RSS feeds (Oct to Nov 2026). Bots can't read Reddit links anymore, so you pick the posts. That also means you choose the ones you think will go viral.
 
+## Posting (optional)
+
+Under each finished video the bot asks **✅ Post everywhere / ❌ Skip**. ✅ posts it to YouTube Shorts,
+Instagram, Facebook and TikTok, whichever you've connected (`social/README.md`; settings in
+`config/social.json`). Nothing posts without your tap. TikTok posts land in that account's drafts until
+TikTok approves your app.
+
 ## Setup (about 15 min)
 
 1. **Telegram bot.** In Telegram, message **@BotFather**, send `/newbot`, and copy the token. Then send your new bot any message and open
