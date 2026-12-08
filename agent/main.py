@@ -19,6 +19,7 @@ from . import composer, songwriter, telegram_api as tg, video
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HISTORY = os.path.join(ROOT, "data", "history.json")
+POSTS = os.path.join(ROOT, "data", "posts.json")   # songs waiting for "Post everywhere" (and what happened)
 OUT = os.path.join(ROOT, "out")
 OWNER_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
 
@@ -41,6 +42,21 @@ def save_history(h):
     os.makedirs(os.path.dirname(HISTORY), exist_ok=True)
     with open(HISTORY, "w") as f:
         json.dump(h, f, indent=2)
+
+
+def load_posts():
+    try:
+        with open(POSTS) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def save_posts(posts):
+    os.makedirs(os.path.dirname(POSTS), exist_ok=True)
+    items = sorted(posts.items(), key=lambda kv: kv[1].get("created", ""))[-100:]
+    with open(POSTS, "w") as f:
+        json.dump(dict(items), f, indent=2, ensure_ascii=False)
 
 
 def slug(s):
@@ -145,12 +161,63 @@ def handle_request(messages, tmpdir):
         tg.send_message(chat_id, f"Skipped this one: {song.get('skip_reason', 'not a good fit')}", reply_to)
         print(f"[report] did: turned down a post: {song.get('skip_reason', 'not a good fit')}")
         return
-    tg.send_video(chat_id, mp4, caption=song["caption"])
+    sent = tg.send_video(chat_id, mp4, caption=song["caption"])
     tg.send_audio(chat_id, mp3, title=song["song_title"])
     credits = "\n".join(f"{c.get('user', '')}: {c['text']}" for c in song.get("featured_comments", []))
     tg.send_message(chat_id, "Ready to post ✅ Caption is on the video above.\n\n"
                     f"Featured comments (credit them!):\n{credits or '-'}")
     print(f"[report] did: made \"{song['song_title']}\" ({song.get('genre', '?')})")
+    file_id = ((sent or {}).get("video") or {}).get("file_id")
+    if file_id:  # owner decides: post everywhere, or skip
+        pid = f"{int(time.time())}"
+        posts = load_posts()
+        posts[pid] = {"created": time.strftime("%Y-%m-%d %H:%M"), "status": "pending", "file_id": file_id,
+                      "title": song["song_title"], "caption": song["caption"], "genre": song.get("genre", "")}
+        save_posts(posts)
+        tg.send_buttons(chat_id, f"Post \"{song['song_title']}\" to YouTube Shorts, Instagram, Facebook and TikTok?",
+                        [[("✅ Post everywhere", f"post:{pid}"), ("❌ Skip", f"skip:{pid}")]])
+
+
+def handle_button(cb):
+    """A tap on ✅ Post everywhere / ❌ Skip under a finished song."""
+    msg = cb.get("message") or {}
+    chat_id = (msg.get("chat") or {}).get("id")
+    if OWNER_CHAT and str(chat_id) != str(OWNER_CHAT):
+        return
+    action, _, pid = (cb.get("data") or "").partition(":")
+    posts = load_posts()
+    p = posts.get(pid)
+    if not p or p["status"] != "pending":
+        tg.answer_callback(cb["id"], "Already handled")
+        return
+    tg.clear_buttons(chat_id, msg.get("message_id"))
+    if action == "skip":
+        p["status"] = "skipped"
+        save_posts(posts)
+        tg.answer_callback(cb["id"], "Skipped")
+        print(f"[report] did: owner skipped posting \"{p['title']}\" ({p.get('genre', '?')})")
+        return
+    tg.answer_callback(cb["id"], "Posting…")
+    from social import publish
+    os.makedirs(OUT, exist_ok=True)
+    try:
+        video_path = tg.download_file(p["file_id"], os.path.join(OUT, f"post_{pid}.mp4"))
+    except Exception as e:
+        tg.send_message(chat_id, f"⚠️ Couldn't fetch the video from Telegram ({e}). Nothing was posted.")
+        print(f"[report] blocked: couldn't fetch \"{p['title']}\" to post: {str(e)[:150]}")
+        return
+    from pathlib import Path
+    results = publish.publish_all(Path(video_path), {"youtube_title": p["title"], "caption": p["caption"],
+                                                     "hashtags": []}, publish.load_config())
+    p["status"], p["results"] = "posted", results
+    save_posts(posts)
+    lines = [f"{'✅' if r['ok'] else '❌'} {name}: {r.get('result') or r.get('error')}" for name, r in results.items()]
+    tg.send_message(chat_id, f"Posted \"{p['title']}\"\n" + ("\n".join(lines) or "No platforms are turned on."))
+    ok = [n for n, r in results.items() if r["ok"]]
+    print(f"[report] did: posted \"{p['title']}\" to {', '.join(ok) or 'nothing'}")
+    for n, r in results.items():
+        if not r["ok"]:
+            print(f"[report] blocked: {n}: {r['error'][:150]}")
 
 
 def run_telegram():
@@ -160,6 +227,12 @@ def run_telegram():
         return
     # Acknowledge first, so a crash mid-song doesn't make the bot retry forever.
     tg.ack_updates(updates[-1]["update_id"])
+    for u in updates:
+        if u.get("callback_query"):
+            try:
+                handle_button(u["callback_query"])
+            except Exception as e:
+                print(f"[report] blocked: posting failed: {str(e)[:200]}")
     tmpdir = os.path.join(OUT, "incoming")
     os.makedirs(tmpdir, exist_ok=True)
     for msgs in group_requests(updates):

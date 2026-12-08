@@ -17,7 +17,7 @@ def _call(method, **kwargs):
 
 
 def get_updates(offset=None):
-    params = {"timeout": 0, "allowed_updates": ["message"]}
+    params = {"timeout": 0, "allowed_updates": ["message", "callback_query"]}
     if offset is not None:
         params["offset"] = offset
     return _call("getUpdates", json=params)
@@ -51,6 +51,31 @@ def send_audio(chat_id, path, title, caption=""):
         return _call("sendAudio", data={"chat_id": chat_id, "title": title,
                                         "performer": "Reddit Songs", "caption": caption[:1024]},
                      files={"audio": f})
+
+
+def send_buttons(chat_id, text, buttons, reply_to=None):
+    """buttons: rows of (label, callback_data)."""
+    payload = {"chat_id": chat_id, "text": text,
+               "reply_markup": {"inline_keyboard": [[{"text": t, "callback_data": d} for t, d in row]
+                                                    for row in buttons]}}
+    if reply_to:
+        payload["reply_to_message_id"] = reply_to
+    return _call("sendMessage", json=payload)
+
+
+def answer_callback(callback_id, text=""):
+    try:
+        _call("answerCallbackQuery", json={"callback_query_id": callback_id, "text": text[:190]})
+    except Exception:
+        pass  # old buttons can't be answered after ~15 minutes; that's fine
+
+
+def clear_buttons(chat_id, message_id):
+    try:
+        _call("editMessageReplyMarkup", json={"chat_id": chat_id, "message_id": message_id,
+                                              "reply_markup": {"inline_keyboard": []}})
+    except Exception:
+        pass
 
 
 def send_video(chat_id, path, caption=""):
