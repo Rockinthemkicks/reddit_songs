@@ -8,5 +8,6 @@
   "label_ai_content": true,
   "tiktok_mode": "inbox",
   "graph_api_version": "v21.0",
-  "hashtags": []
+  "hashtags": [],
+  "expect": {}
 }
