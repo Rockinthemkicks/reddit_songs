@@ -34,14 +34,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: python -m agent.main
+        run: python -m handbook.kit run --agent "Songwriter + Producer" --workflow 01 --notify failures --quiet-if-idle -- python -m agent.main
 
-      - name: Save history
+      - name: Save history and team log
+        if: always()
         run: |
-          if ! git diff --quiet data/history.json; then
-            git config user.name "reddit-songs-bot"
-            git config user.email "bot@users.noreply.github.com"
-            git add data/history.json
-            git commit -m "Update song history"
-            git push
-          fi
+          git config user.name "reddit-songs-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/history.json handbook/ 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "Update song history and team log" && git pull --rebase && git push)

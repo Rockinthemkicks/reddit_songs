@@ -100,7 +100,7 @@ def write_song(image_paths, text, style_hint=None, recent_genres=None):
         "https://api.anthropic.com/v1/messages",
         headers={"x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01",
                  "content-type": "application/json"},
-        json={"model": MODEL, "max_tokens": 4000, "system": SYSTEM,
+        json={"model": MODEL, "max_tokens": 4000, "system": _system(),
               "tools": [SONG_TOOL], "tool_choice": {"type": "tool", "name": "write_song"},
               "messages": [{"role": "user", "content": content}]},
         timeout=300,
@@ -111,6 +111,15 @@ def write_song(image_paths, text, style_hint=None, recent_genres=None):
         if block["type"] == "tool_use":
             return normalize(block["input"])
     raise RuntimeError("Claude did not return a song plan")
+
+
+def _system():
+    """SYSTEM with the team handbook and newest lessons (incl. the owner's feedback) in front."""
+    try:
+        from handbook import kit
+        return kit.with_context(SYSTEM, agent="Songwriter")
+    except Exception:
+        return SYSTEM
 
 
 def normalize(song):
