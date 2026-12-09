@@ -10,8 +10,10 @@ proposals marked PROPOSED. To approve one, tell Claude (or edit it to APPROVED /
 - APPROVED (2026-12-08): Instagram/Facebook stats are read weekly by the agent with the brand Page's own keys; Muse is not connected to the owner's personal Meta account.
 
 ### 2026-12-09 15:27 — proposed by the Manager (waiting for the owner)
-- PROPOSED: Workflow 01: add a first step that checks the Telegram bot token is set and fails fast with a clear message, e.g. "TELEGRAM_BOT_TOKEN missing", instead of a raw 404 traceback.
-- PROPOSED: Workflow 01 / handbook: send failure alerts through a second channel (e.g. a GitHub issue or an email) when Telegram itself is failing, so the owner isn't left unaware.
-- PROPOSED: Owner to confirm the correct Instagram handle (@upvoteorchestra vs @theupvoteorchestra). Then either reconnect the right account or correct `expect` in config/social.json. Record the decision in decisions.md.
-- PROPOSED: 00_INDEX.md: the links for workflows 06 and 07 omit the `workflows/` folder prefix that 01 and 02 use. Fix them so the links work.
-- PROPOSED: Workflow 07: confirm whether the Sunday insights run is scheduled and working. No report appeared this week, and it needs FB_PAGE_ID, FB_PAGE_TOKEN and IG_USER_ID.
+- APPROVED (2026-12-09, owner): Workflow 01: add a first step that checks the Telegram bot token is set and fails fast with a clear message, e.g. "TELEGRAM_BOT_TOKEN missing", instead of a raw 404 traceback.
+- APPROVED (2026-12-09, owner): Workflow 01 / handbook: send failure alerts through a second channel (e.g. a GitHub issue or an email) when Telegram itself is failing, so the owner isn't left unaware.
+- APPROVED (2026-12-09, owner): Owner to confirm the correct Instagram handle (@upvoteorchestra vs @theupvoteorchestra). Then either reconnect the right account or correct `expect` in config/social.json. Record the decision in decisions.md.
+- APPROVED (2026-12-09, owner): 00_INDEX.md: the links for workflows 06 and 07 omit the `workflows/` folder prefix that 01 and 02 use. Fix them so the links work.
+- APPROVED (2026-12-09, owner): Workflow 07: confirm whether the Sunday insights run is scheduled and working. No report appeared this week, and it needs FB_PAGE_ID, FB_PAGE_TOKEN and IG_USER_ID.
+
+### 2026-12-09 — owner approved all 5 proposals above; Claude implemented them (see workflow docs' Improvement notes).
