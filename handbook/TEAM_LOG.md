@@ -18,6 +18,15 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 ## Reports (newest first)
 
 ```
+[Manager] Finished — 2026-12-09 15:10 · Workflow weekly review
+• Did: Weekly review of the team log
+• Key findings:
+   – 7 reports from Publisher, Songwriter + Producer; 5 needed attention.
+   – 2 active lessons.
+• Blocked: nothing
+```
+
+```
 [Publisher] NEEDS ATTENTION — 2026-12-09 15:06 · Workflow 06
 • Key findings:
    – youtube: ➖ keys missing
