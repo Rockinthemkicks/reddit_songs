@@ -20,12 +20,14 @@ from . import composer, songwriter, telegram_api as tg, video
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HISTORY = os.path.join(ROOT, "data", "history.json")
 POSTS = os.path.join(ROOT, "data", "posts.json")   # songs waiting for "Post everywhere" (and what happened)
+SOURCES = os.path.join(ROOT, "data", "sources.jsonl")  # internal source records (who/where each song came from)
 OUT = os.path.join(ROOT, "out")
 OWNER_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 HELP = ("Send me a Reddit post as screenshots (post + top comments), pasted text, or both.\n"
         "Send several screenshots together as one album.\n"
-        "Optional: add a line like  style: sea shanty  to pick the genre.\n"
+        "Optional: add a line like  style: sea shanty  to pick the genre,\n"
+        "and  music: lyria  to use Google Lyria instead of ElevenLabs for that song.\n"
         "Reddit links alone won't work - Reddit blocks bots from reading them, so include screenshots or text.\n"
         "Teach me: send  feedback: <what worked or didn't>  and the songwriter will use it.")
 
@@ -63,46 +65,75 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:50] or "song"
 
 
-def split_style(text):
-    """Pull a 'style: xyz' line out of the user's text."""
-    style, keep = None, []
+def split_options(text):
+    """Pull 'style: xyz' and 'music: lyria' lines out of the user's text."""
+    style, music, keep = None, None, []
     for line in (text or "").splitlines():
-        m = re.match(r"\s*(style|genre)\s*:\s*(.+)", line, re.I)
-        if m:
+        m = re.match(r"\s*(style|genre|music)\s*:\s*(.+)", line, re.I)
+        if m and m.group(1).lower() == "music":
+            music = m.group(2).strip().lower()
+        elif m:
             style = m.group(2).strip()
         else:
             keep.append(line)
-    return "\n".join(keep).strip(), style
+    return "\n".join(keep).strip(), style, music
+
+
+def split_style(text):
+    body, style, _ = split_options(text)
+    return body, style
 
 
 def make_song(images, text, style=None, notify=None):
     """Full pipeline. Returns (song, mp3_path, mp4_path) or (song, None, None) if skipped."""
     history = load_history()
     recent = [s["genre"] for s in history["songs"][-8:] if s.get("genre")]
-    text, inline_style = split_style(text)
+    text, inline_style, music = split_options(text)
     style = style or inline_style
+    provider = music if music in composer.PROVIDERS else composer.PROVIDER
 
-    song = songwriter.write_song(images, text, style_hint=style, recent_genres=recent)
+    song, rv = songwriter.write_checked_song(images, text, style_hint=style, recent_genres=recent)
     if song.get("skip"):
         return song, None, None
+    if rv and rv["verdict"] != "pass":
+        # Still weak after one rewrite: don't spend music credits on it.
+        song["skip"], song["skip_reason"] = True, ("the lyrics didn't pass the editor's check after a rewrite "
+                                                  f"(scores {rv['scores']}). Try another thread or add a style: line.")
+        return song, None, None
+    cost = composer.estimated_cost(song, provider)
     if notify:
-        notify(f"\U0001F3B5 Writing \"{song['song_title']}\" ({song.get('genre', '')})\n\n"
-               f"{songwriter.lyrics_text(song)}\n\nComposing the music now (takes a minute or two)...")
+        scores = " · ".join(f"{k} {v}" for k, v in (rv or {}).get("scores", {}).items())
+        notify(f"\U0001F3B5 Writing \"{song['song_title']}\" ({song.get('genre', '')}, {song['visual_template']} look)\n"
+               f"{song.get('series') or ''}\n\n{songwriter.lyrics_text(song)}\n\n"
+               f"Editor scores: {scores}\nComposing with {provider} (about ${cost:.2f}), takes a minute or two...")
 
     name = f"{time.strftime('%Y%m%d-%H%M%S')}-{slug(song['song_title'])}"
     workdir = os.path.join(OUT, name)
     os.makedirs(workdir, exist_ok=True)
-    mp3 = composer.compose(song, os.path.join(workdir, f"{name}.mp3"))
+    mp3 = composer.compose(song, os.path.join(workdir, f"{name}.mp3"), provider)
     mp4 = video.build_video(song, mp3, images, os.path.join(workdir, "frames"),
                             os.path.join(workdir, f"{name}.mp4"))
     with open(os.path.join(workdir, "song.json"), "w") as f:
         json.dump(song, f, indent=2)
 
     history["songs"].append({"date": time.strftime("%Y-%m-%d"), "title": song["song_title"],
-                             "genre": song.get("genre", ""), "subreddit": song.get("subreddit", "")})
+                             "genre": song.get("genre", ""), "subreddit": song.get("subreddit", ""),
+                             "series": song.get("series", ""), "look": song.get("visual_template", ""),
+                             "provider": provider, "est_cost_usd": cost})
     history["songs"] = history["songs"][-200:]
     save_history(history)
+    record_source(song, name)
+    print(f"[report] finding: {provider} music about ${cost:.2f} for {composer.song_seconds(song)} s")
     return song, mp3, mp4
+
+
+def record_source(song, name):
+    """Internal record of where a song came from. Stays in the repo; never shown in videos."""
+    os.makedirs(os.path.dirname(SOURCES), exist_ok=True)
+    with open(SOURCES, "a") as f:
+        f.write(json.dumps({"date": time.strftime("%Y-%m-%d %H:%M"), "song": name, "title": song["song_title"],
+                            "subreddit": song.get("subreddit", ""), "post_title": song.get("post_title", ""),
+                            "featured_comments": song.get("featured_comments", [])}, ensure_ascii=False) + "\n")
 
 
 # ---------------- Telegram mode ----------------
@@ -164,15 +195,19 @@ def handle_request(messages, tmpdir):
     sent = tg.send_video(chat_id, mp4, caption=song["caption"])
     tg.send_audio(chat_id, mp3, title=song["song_title"])
     credits = "\n".join(f"{c.get('user', '')}: {c['text']}" for c in song.get("featured_comments", []))
-    tg.send_message(chat_id, "Ready to post ✅ Caption is on the video above.\n\n"
-                    f"Featured comments (credit them!):\n{credits or '-'}")
+    tags = " ".join("#" + h for h in song.get("hashtags", []))
+    tg.send_message(chat_id, "Ready to review ✅ Caption is on the video above.\n\n"
+                    f"YouTube title: {song.get('youtube_title', '')}\nHashtags: {tags or '-'}\n\n"
+                    f"Source comments (kept in our private records, not shown in the video):\n{credits or '-'}")
     print(f"[report] did: made \"{song['song_title']}\" ({song.get('genre', '?')})")
     file_id = ((sent or {}).get("video") or {}).get("file_id")
     if file_id:  # owner decides: post everywhere, or skip
         pid = f"{int(time.time())}"
         posts = load_posts()
         posts[pid] = {"created": time.strftime("%Y-%m-%d %H:%M"), "status": "pending", "file_id": file_id,
-                      "title": song["song_title"], "caption": song["caption"], "genre": song.get("genre", "")}
+                      "title": song["song_title"], "caption": song["caption"], "genre": song.get("genre", ""),
+                      "youtube_title": song.get("youtube_title", song["song_title"]),
+                      "hashtags": song.get("hashtags", [])}
         save_posts(posts)
         tg.send_buttons(chat_id, f"Post \"{song['song_title']}\" to YouTube Shorts, Instagram, Facebook and TikTok?",
                         [[("✅ Post everywhere", f"post:{pid}"), ("❌ Skip", f"skip:{pid}")]])
@@ -207,8 +242,9 @@ def handle_button(cb):
         print(f"[report] blocked: couldn't fetch \"{p['title']}\" to post: {str(e)[:150]}")
         return
     from pathlib import Path
-    results = publish.publish_all(Path(video_path), {"youtube_title": p["title"], "caption": p["caption"],
-                                                     "hashtags": []}, publish.load_config())
+    results = publish.publish_all(Path(video_path), {"youtube_title": p.get("youtube_title", p["title"]),
+                                                     "caption": p["caption"], "hashtags": p.get("hashtags", [])},
+                                   publish.load_config())
     p["status"], p["results"] = "posted", results
     save_posts(posts)
     lines = [f"{'✅' if r['ok'] else '❌'} {name}: {r.get('result') or r.get('error')}" for name, r in results.items()]

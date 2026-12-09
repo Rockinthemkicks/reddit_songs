@@ -1,14 +1,18 @@
-# Reddit Songs agent
+# The Upvote Orchestra 🎵⬆️
 
-Turns popular Reddit posts and their best comments into catchy AI songs, plus a vertical video ready for TikTok, Reels and Shorts.
+*Terrible takes. Incredible tracks.* This is the agent behind The Upvote Orchestra. It turns Reddit threads and their best comments into original AI comedy songs, plus a branded vertical video for TikTok, Reels and Shorts.
+Brand, brief, research and the pilot plan are in [`handbook/`](handbook/AGENT_HANDBOOK.md).
 
-**How you use it:** screenshot a Reddit post and its top comments, and send them to your Telegram bot (as one album). You can also paste the text. Add a line like `style: sea shanty` if you want to pick the genre.
+**How you use it:** screenshot a Reddit post and its top comments, and send them to your Telegram bot as one album. You can also paste the text. Optional lines:
+- `style: emotional country ballad` picks the genre
+- `music: lyria` uses Google Lyria instead of ElevenLabs for that song
+
 The agent then:
 
-1. **Claude** reads the screenshots, finds the funniest angle and the comments people will recognize, and writes the lyrics, a title, the genre and a caption. It turns down posts that are genuinely sad.
-2. **ElevenLabs Music** composes the full song with vocals from those lyrics (about 70 seconds).
-3. **ffmpeg** builds a 1080x1920 video showing your screenshots, the song title, the hook line and a live waveform.
-4. The bot sends you the lyrics right away. A few minutes later it sends the video, the MP3, the caption and the commenters to credit. You review it and post it yourself.
+1. **Songwriter (Claude)** finds the funniest angle and the genre that contrasts with it most. It writes original lyrics, picks one of three video looks, and writes the YouTube title, hashtags and caption. It turns down posts that are genuinely sad.
+2. **Editor (Claude)** scores the lyrics before any music is bought. A weak draft gets one rewrite; if it's still weak, nothing is spent.
+3. **Producer** makes the song with ElevenLabs Music (default) or Google Lyria, about 70 seconds. It then builds a 1080x1920 video in the brand colors with anonymized comment bubbles, the hook line, a live waveform and the mascot (if `assets/brand/mascot.png` exists).
+4. The bot sends you the lyrics, scores and cost right away, then the video, MP3, title and hashtags. Tap ✅ Post everywhere or ❌ Skip.
 
 It keeps a genre history (`data/history.json`) so songs don't all sound the same.
 
@@ -47,6 +51,9 @@ TikTok approves your app.
 | `SONG_SECONDS` | `70` | Target song length |
 | `CLAUDE_MODEL` | `claude-sonnet-5-5` | Model that writes the lyrics |
 | `ELEVEN_MUSIC_MODEL` | `music_v2_5` | ElevenLabs music model |
+| `MUSIC_PROVIDER` | `elevenlabs` | Default music provider (`elevenlabs` or `lyria`); set as a repo **variable** |
+| `GEMINI_API_KEY` | — | Secret, needed only for Lyria |
+| `USE_SCREENSHOTS` | off | `1` shows raw screenshots instead of anonymized bubbles |
 
 ## Test on your computer
 
