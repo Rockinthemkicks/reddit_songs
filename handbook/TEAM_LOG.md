@@ -16,6 +16,17 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 ## Reports (newest first)
 
 ```
+[Publisher] Finished — 2026-12-09 12:54 · Workflow 06
+• Did: Run finished
+• Key findings:
+   – youtube: ➖ keys missing
+   – facebook: ➖ keys missing
+   – instagram: ➖ keys missing
+   – tiktok: ➖ keys missing
+• Blocked: nothing
+```
+
+```
 [Songwriter + Producer] NEEDS ATTENTION — 2026-12-09 11:19 · Workflow 01
 • Blocked: Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status |     raise HTTPError(http_error_msg, response=self) | requests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://api.telegram.org/bot/getUpdates
 • Links: https://github.com/Rockinthemkicks/reddit_songs/actions/runs/48372280790
