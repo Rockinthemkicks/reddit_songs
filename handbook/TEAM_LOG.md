@@ -19,6 +19,17 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 ## Reports (newest first)
 
 ```
+[Publisher] Finished — 2026-12-11 12:03 · Workflow 06
+• Did: Run finished
+• Key findings:
+   – youtube: ➖ keys missing
+   – facebook: ✅ Page "The Upvote Orchestra"
+   – instagram: ✅ @upvoteorchestra
+   – tiktok: ➖ keys missing
+• Blocked: nothing
+```
+
+```
 [Manager] Finished — 2026-12-09 15:27 · Workflow weekly review
 • Did:
    – Weekly review of the team log
