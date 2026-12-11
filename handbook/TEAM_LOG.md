@@ -11,6 +11,7 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 
 ## Recent problems
 
+- 2026-12-11 12:14 **Publisher** (workflow 06): youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1).
 - 2026-12-11 12:13 **Publisher** (workflow 06): youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1).
 - 2026-12-09 15:06 **Publisher** (workflow 06): instagram: ❌ @upvoteorchestra — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1). Last output: [report] blocked: instagram: ❌ @upvoteorchestra — WRONG ACCOUNT, expected @theupvoteorchestra | [report] finding: tiktok: ➖ keys missing | ➖ youtube: keys missing | ✅ facebook: Page "The Up
 - 2026-12-09 11:19 **Songwriter + Producer** (workflow 01): Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py",
@@ -19,6 +20,18 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 - 2026-12-07 23:25 **Songwriter + Producer** (workflow 01): Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py",
 
 ## Reports (newest first)
+
+```
+[Publisher] NEEDS ATTENTION — 2026-12-11 12:14 · Workflow 06
+• Key findings:
+   – facebook: ✅ Page "The Upvote Orchestra"
+   – instagram: ✅ @upvoteorchestra
+   – tiktok: ➖ keys missing
+• Blocked:
+   – youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra
+   – Run failed (exit 1).
+• Links: https://github.com/Rockinthemkicks/reddit_songs/actions/runs/48856017470
+```
 
 ```
 [Publisher] NEEDS ATTENTION — 2026-12-11 12:13 · Workflow 06
