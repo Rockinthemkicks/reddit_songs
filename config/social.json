@@ -11,6 +11,8 @@
   "hashtags": [],
   "expect": {
     "youtube": [
+      "upvoteorchestrachannel",
+      "upvote orchestra",
       "theupvoteorchestra",
       "the upvote orchestra"
     ],
