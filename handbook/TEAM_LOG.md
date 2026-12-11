@@ -7,9 +7,11 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 - **#3** (2026-12-09, Manager → Songwriter + Producer): If Telegram returns 404 on a URL ending in /bot/ with no token (e.g. .../bot/getUpdates), the bot token secret is probably empty or missing. Check the secret is set before running again, and don't re-run without a fix. Report it as blocked on the owner.
 - **#4** (2026-12-09, Manager → Publisher): When the connection check shows WRONG ACCOUNT, do not post to that platform or change `expect` in config/social.json yourself. Report both handles (found vs expected) and ask the owner whether the key or the config is wrong.
 - **#5** (2026-12-09, Manager): If the same run fails with the same error twice in a row, stop and escalate to the owner with the one thing needed to fix it, instead of repeating the run. Do not rely on Telegram alone to tell her when Telegram itself is the thing that is broken.
+- **#6** (2026-12-11, Publisher → Publisher): Workflow 06 failed with: youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra. Check this before repeating the step.
 
 ## Recent problems
 
+- 2026-12-11 12:13 **Publisher** (workflow 06): youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1).
 - 2026-12-09 15:06 **Publisher** (workflow 06): instagram: ❌ @upvoteorchestra — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1). Last output: [report] blocked: instagram: ❌ @upvoteorchestra — WRONG ACCOUNT, expected @theupvoteorchestra | [report] finding: tiktok: ➖ keys missing | ➖ youtube: keys missing | ✅ facebook: Page "The Up
 - 2026-12-09 11:19 **Songwriter + Producer** (workflow 01): Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py",
 - 2026-12-08 21:04 **Songwriter + Producer** (workflow 01): Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py",
@@ -17,6 +19,18 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 - 2026-12-07 23:25 **Songwriter + Producer** (workflow 01): Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py",
 
 ## Reports (newest first)
+
+```
+[Publisher] NEEDS ATTENTION — 2026-12-11 12:13 · Workflow 06
+• Key findings:
+   – facebook: ✅ Page "The Upvote Orchestra"
+   – instagram: ✅ @upvoteorchestra
+   – tiktok: ➖ keys missing
+• Blocked:
+   – youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra
+   – Run failed (exit 1).
+• Links: https://github.com/Rockinthemkicks/reddit_songs/actions/runs/48855751175
+```
 
 ```
 [Publisher] Finished — 2026-12-11 12:03 · Workflow 06
