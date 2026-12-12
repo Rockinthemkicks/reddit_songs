@@ -1,10 +1,13 @@
-# Goals and KPIs — Reddit Songs
+# Goals and KPIs — The Upvote Orchestra
 
-## Goal
-Turn popular Reddit posts and comments into catchy AI songs and vertical videos, like the TikTok accounts that do this with TikTok comments.
+## Now: pilot (see PILOT_PLAN.md)
+- 5 pilot songs across 5 genres; at least 3 scoring 7+ on both funny and catchy (owner rating)
+- Clear vocals (jokes understandable without captions)
+- Real cost under ~$0.50 per finished video, redos included
 
-## What we measure
-- Songs made per week
-- Views per posted video
-- Which genres perform best
-- ElevenLabs credits per song
+## After the pilot: what we measure
+- Views, average watch duration, completion rate, retention, rewatches where available
+- Shares, saves, comments, likes; follower/subscriber growth
+- Performance by subreddit, by genre, by series, by video look, by music provider
+- Cost per video (from `data/history.json` est_cost_usd), editor scores vs. real performance
+- Songs made per week; share of songs the owner approves to post

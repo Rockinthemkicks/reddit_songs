@@ -48,6 +48,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}            # optional: Lyria music (music: lyria)
+          MUSIC_PROVIDER: ${{ vars.MUSIC_PROVIDER || 'elevenlabs' }} # repo variable to switch the default
           # Posting after you tap "Post everywhere" (each is optional; see social/README.md)
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

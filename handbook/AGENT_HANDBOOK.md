@@ -1,11 +1,13 @@
-# Agent Handbook — Reddit Songs
+# Agent Handbook — The Upvote Orchestra
 
-Turns Reddit posts the owner sends (screenshots/text) into catchy AI songs and vertical videos.
+Turns Reddit threads the owner sends (screenshots/text) into original AI comedy songs and vertical videos.
+Brand: [brand/BRAND.md](brand/BRAND.md) · Brief: [brand/PROJECT_BRIEF.md](brand/PROJECT_BRIEF.md) ·
+Research: [RESEARCH_2026-12.md](RESEARCH_2026-12.md) · Pilot: [PILOT_PLAN.md](PILOT_PLAN.md)
 
 This project runs like a small organization with AI agents as employees. This repo is our database for
 everything. Communication: Telegram (this repo's bot). Songs and failure reports go there; routine reports stay in the log. **Every agent reads this handbook before any work.**
 
-Last updated 2026-12-07.
+Last updated 2026-12-08.
 
 <!-- agent-context:start -->
 ## How we operate
@@ -20,8 +22,9 @@ Last updated 2026-12-07.
 
 - Never name real artists, bands or songs in style prompts; never copy existing lyrics.
 - Fun, not cruel: no mocking appearance, disability or tragedy; turn down genuinely sad posts.
-- Credit the subreddit and commenters; the owner reviews and posts every video herself.
-- ElevenLabs Music costs credits: one song per request, no retries in a loop.
+- Credit the subreddit in captions; keep usernames out of songs and videos (internal records only). Nothing posts without the owner's ✅.
+- Every caption says "Original AI-generated song. Not affiliated with Reddit."
+- Music costs money: one song per request, no retries in a loop; weak lyrics never go to the music provider.
 - Claim a task in handbook/TASK_BACKLOG.md (put your name in Owner) before starting it; never take over or overwrite another agent's in-progress task or branch.
 - Keep approved decisions and proposals apart: only APPROVED lines in decisions.md are rules. If instructions conflict, flag it in OPEN_QUESTIONS.md instead of picking one silently.
 - After significant work, update CURRENT_STATE.md and AGENT_HANDOFF.md so the next agent (Claude, Claude Code, ChatGPT or any other) can pick up without asking.
@@ -33,7 +36,8 @@ Last updated 2026-12-07.
 
 - **Owner** — CEO. Picks the posts, reviews and posts the videos.
 - **Claude · Manager** — Weekly review: which genres/hooks worked, what failed; turns it into lessons.
-- **Songwriter** — Claude writes lyrics, genre and caption (`agent/songwriter.py`).
+- **Songwriter** — Claude writes lyrics, genre, look and platform metadata in the brand voice (`agent/songwriter.py`).
+- **Editor** — Claude scores every lyric sheet before music is bought; one rewrite, then stop (`songwriter.review`).
 - **Producer** — ElevenLabs Music + ffmpeg video (`agent/composer.py`, `agent/video.py`).
 <!-- agent-context:end -->
 

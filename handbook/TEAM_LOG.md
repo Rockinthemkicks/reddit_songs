@@ -4,6 +4,8 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 
 ## Lessons (active)
 
+- **#1** (2026-12-07, Songwriter + Producer → Songwriter + Producer): Workflow 01 failed with:     raise HTTPError(http_error_msg, response=self) requests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://api.telegram.org/bot/getUpdates. Check this before repeating the step.
+- **#2** (2026-12-08, Claude · Manager/Developer): Reddit closed new API access (Oct 31, 2026) and RSS (Nov 2026): never build thread discovery on Reddit endpoints or scrapers; threads come from the owner or audience submissions
 - **#3** (2026-12-09, Manager → Songwriter + Producer): If Telegram returns 404 on a URL ending in /bot/ with no token (e.g. .../bot/getUpdates), the bot token secret is probably empty or missing. Check the secret is set before running again, and don't re-run without a fix. Report it as blocked on the owner.
 - **#4** (2026-12-09, Manager → Publisher): When the connection check shows WRONG ACCOUNT, do not post to that platform or change `expect` in config/social.json yourself. Report both handles (found vs expected) and ask the owner whether the key or the config is wrong.
 - **#5** (2026-12-09, Manager): If the same run fails with the same error twice in a row, stop and escalate to the owner with the one thing needed to fix it, instead of repeating the run. Do not rely on Telegram alone to tell her when Telegram itself is the thing that is broken.
@@ -144,6 +146,13 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 [Songwriter + Producer] NEEDS ATTENTION — 2026-12-08 21:04 · Workflow 01
 • Blocked: Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status |     raise HTTPError(http_error_msg, response=self) | requests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://api.telegram.org/bot/getUpdates
 • Links: https://github.com/Rockinthemkicks/reddit_songs/actions/runs/48225664611
+```
+
+```
+[Claude · Manager/Developer] Finished — 2026-12-08 19:48 · Workflow 01
+• Did: Set up The Upvote Orchestra: saved the brief and brand guide; researched Reddit access, music providers, platform rules and costs; wrote the pilot plan; added brand-voice songwriter, editor lyric check, swappable music providers (ElevenLabs, Lyria), three branded video looks with anonymized bubbles, per-platform metadata, AI disclosure, source records, tests + CI
+• Next: Owner: add secrets, approve PROPOSED decisions, upload brand files, send 5 pilot threads
+• Blocked: No real song made yet: bot secrets are missing; Lyria call untested against the live API
 ```
 
 ```
