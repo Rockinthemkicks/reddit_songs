@@ -17,18 +17,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Paused until the bot is set up: without its Telegram token every run would just fail.
+      # Add TELEGRAM_BOT_TOKEN (and the other secrets in the README) and it starts on its own.
+      - name: Is the bot set up?
+        id: gate
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ]; then echo "ready=true" >> "$GITHUB_OUTPUT";
+          else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::Paused: add TELEGRAM_BOT_TOKEN to start the bot."; fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.ready == 'true'
 
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.ready == 'true'
         with:
           python-version: "3.12"
 
       - name: Install dependencies
+        if: steps.gate.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           pip install -r requirements.txt
 
       - name: Check Telegram and make songs
+        if: steps.gate.outputs.ready == 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -49,7 +63,7 @@ jobs:
         run: python -m handbook.kit run --agent "Songwriter + Producer" --workflow 01 --notify failures --quiet-if-idle -- python -m agent.main
 
       - name: Save history and team log
-        if: always()
+        if: always() && steps.gate.outputs.ready == 'true'
         run: |
           git config user.name "reddit-songs-bot"
           git config user.email "bot@users.noreply.github.com"

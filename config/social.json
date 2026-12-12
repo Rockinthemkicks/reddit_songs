@@ -9,5 +9,24 @@
   "tiktok_mode": "inbox",
   "graph_api_version": "v21.0",
   "hashtags": [],
-  "expect": {}
+  "expect": {
+    "youtube": [
+      "upvoteorchestrachannel",
+      "upvote orchestra",
+      "theupvoteorchestra",
+      "the upvote orchestra"
+    ],
+    "facebook": [
+      "the upvote orchestra",
+      "theupvoteorchestra"
+    ],
+    "instagram": [
+      "upvoteorchestra",
+      "theupvoteorchestra"
+    ],
+    "tiktok": [
+      "theupvoteorchestra",
+      "the upvote orchestra"
+    ]
+  }
 }

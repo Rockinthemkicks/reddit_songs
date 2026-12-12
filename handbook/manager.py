@@ -36,7 +36,7 @@ def _workflow_docs():
 
 def _ask_claude(prompt, system):
     key = os.environ["ANTHROPIC_API_KEY"]
-    body = json.dumps({"model": MODEL, "max_tokens": 3000, "system": system,
+    body = json.dumps({"model": MODEL, "max_tokens": 8000, "system": system,
                        "messages": [{"role": "user", "content": prompt}]}).encode()
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, method="POST", headers={
         "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
@@ -45,7 +45,14 @@ def _ask_claude(prompt, system):
     text = "".join(b.get("text", "") for b in data.get("content", []))
     m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
     text = m.group(1) if m else text
-    return json.loads(text[text.find("{"): text.rfind("}") + 1])
+    try:
+        return json.loads(text[text.find("{"): text.rfind("}") + 1])
+    except json.JSONDecodeError:
+        if "_retry" not in prompt:  # retry once only
+            # Too long or malformed: ask once more for a shorter answer.
+            return _ask_claude(prompt + "\n\n_retry: your last answer was cut off or not valid JSON. "
+                               "Reply with shorter JSON only (max 2 sentences per item).", system)
+        raise
 
 
 SYSTEM = """You are Claude, the Manager of a small team of AI agents that work for the owner.
@@ -77,10 +84,22 @@ Return JSON with these keys:
   "next_week": ["the most useful next steps"]
 }}
 Rules: turn raw 'mistake' lessons into clear rules (then retire the raw one); at most 5 new lessons;
-never propose raising spending limits or skipping an approval step; empty lists are fine."""
+never propose raising spending limits or skipping an approval step; empty lists are fine.
+Always: name any agent from the handbook's team that filed 0 reports this week (say so in the summary and in
+next_week, as something for the owner to check); when reports show owner approvals or rejections, give the
+approval rate and the main rejection reasons; when reports include social insights or KPIs, compare with the
+previous week if the numbers are there."""
 
 
-def review(dry_run=False):
+def _reviewed_recently(hours=20):
+    cutoff = (kit._now() - _dt.timedelta(hours=hours)).strftime("%Y-%m-%d %H:%M")
+    return any(r.get("agent") == "Manager" and r.get("date", "") >= cutoff for r in kit._read_jsonl(kit.REPORTS))
+
+
+def review(dry_run=False, force=False):
+    if not (dry_run or force or os.environ.get("HANDBOOK_FORCE") == "1") and _reviewed_recently():
+        print("[handbook] a manager review already ran in the last 20 hours; skipping (set HANDBOOK_FORCE=1 to rerun)")
+        return 0
     reports = _recent_reports()
     lessons = kit.active_learnings()
     failed = [r for r in reports if r.get("status") != "ok"]
@@ -134,8 +153,9 @@ def review(dry_run=False):
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--force", action="store_true", help="run even if a review ran in the last 20 hours")
     a = p.parse_args(argv)
-    return review(a.dry_run)
+    return review(a.dry_run, a.force)
 
 
 if __name__ == "__main__":

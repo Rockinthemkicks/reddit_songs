@@ -24,3 +24,4 @@ Owner posts it. When she tells the bot what did well, log it with `[learn]`.
 - 2026-12-07: Workflow doc created with the Agent Handbook.
 - 2026-12-07: Added the Post everywhere / Skip buttons (social/, shared with the reels agent). Nothing posts without the owner's tap.
 - 2026-12-08: Rebranded to The Upvote Orchestra. Added the editor check, swappable music providers, three branded looks with anonymized bubbles (no raw screenshots by default), per-platform title/hashtags, AI disclosure line, and internal source records (data/sources.jsonl).
+- 2026-12-09: The bot skips cleanly until TELEGRAM_BOT_TOKEN exists (clear notice, no 404 traceback). If Telegram itself fails, GitHub emails the owner about the failed run: keep GitHub → Settings → Notifications → Actions → 'failed workflows' on. Instagram is @upvoteorchestra (owner-confirmed). (Owner-approved.)
