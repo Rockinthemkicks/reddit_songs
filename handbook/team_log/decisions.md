@@ -26,3 +26,10 @@ proposals marked PROPOSED. To approve one, tell Claude (or edit it to APPROVED /
 - APPROVED (2026-12-09, owner): Workflow 07: confirm whether the Sunday insights run is scheduled and working. No report appeared this week, and it needs FB_PAGE_ID, FB_PAGE_TOKEN and IG_USER_ID.
 
 ### 2026-12-09 — owner approved all 5 proposals above; Claude implemented them (see workflow docs' Improvement notes).
+
+### 2026-12-14 10:59 — proposed by the Manager (waiting for the owner)
+- PROPOSED: Workflow 01: when the bot skips because TELEGRAM_BOT_TOKEN is missing, write one 'blocked: token missing' report per day (not every 30 minutes), so silence is never mistaken for 'all fine'.
+- PROPOSED: Workflow 07 doc: add the Facebook permission 'pages_read_user_content' (or the 'Page Public Content Access' feature) to the required permissions, alongside read_insights, instagram_manage_insights and pages_read_engagement.
+- PROPOSED: decisions.md: record the YouTube `expect` change (@theupvoteorchestra to @upvoteorchestrachannel) with a date, as APPROVED only if the owner confirms it. If she doesn't, revert the config and fix the key instead.
+- PROPOSED: Handbook 'The team': add Publisher and Insights (they file reports but aren't listed) and note that the Editor reports as part of Workflow 01.
+- PROPOSED: Withdraw last week's proposal about the 00_INDEX.md link prefixes. The index sits inside the workflows folder, so its relative links are consistent and work.
