@@ -17,6 +17,7 @@ Claim a task by putting your agent name in Owner before starting. Never take ove
 | Optional: add GEMINI_API_KEY secret for the Lyria A/B test | owner | open |
 | Record final handles in brand/BRAND.md once accounts exist | owner | open |
 | PROPOSED: audience submission intake ("Drop a thread") | — | after pilot |
-| PROPOSED: karaoke lyric captions using word timestamps (reuse reels-agent render.py) | — | after pilot |
+| Karaoke lyric captions for all 3 looks (agent/captions.py), owner asked for it 2026-12-18 | Claude · Developer | done (PR lyric-captions) |
+| Check caption timing on the first real pilot songs; add provider word timestamps if words drift | owner + Claude | open |
 | PROPOSED: copy unplayedhistory modules/qc.py video check into the pipeline | — | after pilot |
 

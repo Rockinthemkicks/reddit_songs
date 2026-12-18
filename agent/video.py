@@ -6,6 +6,7 @@ Three looks the songwriter chooses between, so uploads don't all look the same (
 - comment_choir : charcoal stage, anonymized comment bubbles stacking up one by one
 - gig_poster    : orange/gold sunburst rock-poster with a big title and one bubble per scene
 Every look has the brand header, the song title, the hook line and a live waveform.
+With lyric captions on (default; captions.py), timed karaoke lyrics replace the static hook line.
 
 Privacy: by default the video shows the songwriter's reworded, anonymized "bubbles", never the raw
 screenshots (they carry usernames). Set USE_SCREENSHOTS=1 to show screenshots instead.
@@ -146,6 +147,8 @@ def _mascot(img, box):
 
 
 def _hook(d, song, y, fill, shadow=None):
+    if song.get("_captions"):  # lyric captions (captions.py) take over this band
+        return y
     f, lines, _ = _fit_lines(d, f"♪ {song['hook_line']} ♪", "sans", W - 140, 3, start=52, floor=36)
     return _text_center(d, y, lines, f, fill, shadow)
 
@@ -273,8 +276,11 @@ def render_frames(song, screenshots, workdir):
     return frames
 
 
-def build_video(song, audio_path, screenshots, workdir, out_path):
-    frames = render_frames(song, screenshots, workdir)
+def build_video(song, audio_path, screenshots, workdir, out_path, lyric_captions=None):
+    from . import captions
+    use_caps = captions.ENABLED if lyric_captions is None else lyric_captions
+    use_caps = use_caps and any(s.get("lines") for s in song.get("sections", []))
+    frames = render_frames(dict(song, _captions=use_caps), screenshots, workdir)
     dur = audio_seconds(audio_path)
     per = dur / len(frames)
     cmd = ["ffmpeg", "-y", "-loglevel", "error"]
@@ -287,6 +293,10 @@ def build_video(song, audio_path, screenshots, workdir, out_path):
     waves = (f"[{a}:a]showwaves=s=1000x150:mode=cline:rate=30:scale=sqrt:"
              f"colors={color}:draw=full,format=rgba[w]")
     overlay = "[bg][w]overlay=40:1730:format=rgb,format=yuv420p[v]"
+    if use_caps:
+        ass = captions.write_ass(song, os.path.join(workdir, "lyrics.ass"), audio_seconds=dur,
+                                 mascot=os.path.exists(MASCOT))
+        overlay = overlay.replace("[v]", "[o];[o]" + captions.ffmpeg_filter(ass) + "[v]")
     cmd += ["-filter_complex", f"{concat};{waves};{overlay}",
             "-map", "[v]", "-map", f"{a}:a",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",

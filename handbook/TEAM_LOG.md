@@ -26,6 +26,13 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 ## Reports (newest first)
 
 ```
+[Claude · Developer] Finished — 2026-12-18 12:26 · Workflow 01
+• Did: Added karaoke lyric captions to all 3 video looks (agent/captions.py, tests) on branch lyric-captions
+• Next: Owner: review and merge the PR; check caption timing on the first real pilot songs
+• Blocked: Caption timing untested against real vocals: no real song has been made yet
+```
+
+```
 [Publisher] Finished — 2026-12-15 05:06 · Workflow 06
 • Did: Run finished
 • Key findings:
