@@ -33,3 +33,9 @@ proposals marked PROPOSED. To approve one, tell Claude (or edit it to APPROVED /
 - PROPOSED: decisions.md: record the YouTube `expect` change (@theupvoteorchestra to @upvoteorchestrachannel) with a date, as APPROVED only if the owner confirms it. If she doesn't, revert the config and fix the key instead.
 - PROPOSED: Handbook 'The team': add Publisher and Insights (they file reports but aren't listed) and note that the Editor reports as part of Workflow 01.
 - PROPOSED: Withdraw last week's proposal about the 00_INDEX.md link prefixes. The index sits inside the workflows folder, so its relative links are consistent and work.
+
+### 2026-12-21 02:39 — proposed by the Manager (waiting for the owner)
+- PROPOSED: Workflow 01: when the bot skips because TELEGRAM_BOT_TOKEN is missing, write one 'blocked: token missing' report per day (not every 30 minutes). This is still waiting for the owner's OK, and without it a silent week looks like a quiet week.
+- PROPOSED: Workflow 07 doc: add the Facebook permission 'pages_read_user_content' (or the 'Page Public Content Access' feature) to the required permissions, next to read_insights, instagram_manage_insights and pages_read_engagement. Only add it if the owner confirms that is what fixed the Dec 20 read.
+- PROPOSED: decisions.md: record the YouTube `expect` change (@theupvoteorchestra to @upvoteorchestrachannel) with a date, as APPROVED only if the owner confirms it. If she doesn't confirm, revert the config and fix the key instead.
+- PROPOSED: Handbook 'The team': add Publisher and Insights, which file reports but aren't listed, and note that the Editor reports as part of Workflow 01.

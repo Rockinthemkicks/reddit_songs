@@ -12,6 +12,8 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 - **#8** (2026-12-14, Manager → Publisher): If a connection check turns from ❌ WRONG ACCOUNT to ✅ without a new key, state in the report what changed (key or `expect` in config/social.json) and point to the owner's decision in decisions.md. If there is no recorded decision, flag it for the owner instead of treating it as fixed.
 - **#9** (2026-12-14, Manager → Insights): If one platform's insights call fails (e.g. Facebook #10 permission error), report that platform as 'no data' with the missing permission named. Don't present the other platform's numbers as the full week, and don't compare weeks until both platforms read cleanly.
 - **#10** (2026-12-14, Manager → Songwriter + Producer): When Workflow 01 skips because a secret is missing, say so in a report (at most once a day) so the Manager can see the blocker instead of silence. Don't claim the pipeline works until one real song has gone through end to end.
+- **#11** (2026-12-21, Manager → Insights): When a platform that failed last week reads cleanly, say what changed (e.g. the permission was added) in the report. If a clean read shows zeros for an account that already exists, say whether the zero is confirmed or may be a read gap. Do not use that week as a baseline until it is confirmed.
+- **#12** (2026-12-21, Manager → Manager): Write the Blocked line of the weekly review from the facts. List any core workflow with no report in the last 7 days, and any owner decisions or proposals still waiting. If the previous week's proposals have no recorded answer, carry them forward and say so.
 
 ## Recent problems
 
@@ -24,6 +26,31 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 - 2026-12-07 23:25 **Songwriter + Producer** (workflow 01): Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py",
 
 ## Reports (newest first)
+
+```
+[Manager] Finished — 2026-12-21 02:39 · Workflow weekly review
+• Did:
+   – Weekly review of the team log
+   – New lesson: When a platform that failed last week reads cleanly, say what changed (e.g. the permission was added) in the report. If a clean read shows zeros for an account that already exists, say whether the zero is confirmed or may be a read gap. Do not use that week as a baseline until it is confirmed.
+   – New lesson: Write the Blocked line of the weekly review from the facts. List any core workflow with no report in the last 7 days, and any owner decisions or proposals still waiting. If the previous week's proposals have no recorded answer, carry them forward and say so.
+• Key findings:
+   – Workflow 01, the core song pipeline, filed no reports this week. No song was made, so there is nothing to approve or skip (approval rate: n/a) and no genre or hook results to learn from. Songwriter, Editor and Producer filed 0 reports, so please check whether the bot token is set and whether Workflow 01 is running at all. The connection check on Dec 15 showed YouTube, Facebook and Instagram all ✅, with TikTok still not connected. The Dec 20 insights run read both platforms with no error: Instagram shows 0 posts and 0 followers (unchanged from Dec 14), and Facebook shows 0 posts and 0 followers. Facebook has no earlier number to compare with, because last week's read failed with #10.
+   – Songwriter: Filed 0 reports this week, so we can't tell if it ran. Owner to check. The first real thread should also show whether the untested Lyria call works.
+   – Editor: Filed 0 reports for the second week in a row. That fits with no lyrics to score, but the owner should confirm the editor step has been exercised at least once.
+   – Producer: Filed 0 reports and has had no successful run since the Dec 7-9 Telegram 404s. Nothing is known about music or video output yet.
+   – Publisher: The Dec 15 check is clean: YouTube, Facebook and Instagram are ✅ and TikTok is ➖. Reports still don't say that the YouTube `expect` change (@theupvoteorchestra to @upvoteorchestrachannel) has no recorded owner decision. Please say so until it is in decisions.md.
+   – Insights: The Dec 20 report has no error, but it doesn't say what changed since the Facebook #10 failure on Dec 14. Please state whether the permission was added. Facebook shows 0 followers for an existing Page, so say whether that is a real zero or a read gap.
+   – Manager: The Dec 14 review wrote 'Blocked: nothing' while Workflow 01 was silent and several owner decisions were open. That breaks lesson 7. From now on the Blocked line must list silent workflows and owner decisions that are still waiting.
+   – Waiting for your OK (in decisions.md): Workflow 01: when the bot skips because TELEGRAM_BOT_TOKEN is missing, write one 'blocked: token missing' report per day (not every 30 minutes). This is still waiting for the owner's OK, and without it a silent week looks like a quiet week. / Workflow 07 doc: add the Facebook permission 'pages_read_user_content' (or the 'Page Public Content Access' feature) to the required permissions, next to read_insights, instagram_manage_insights and pages_read_engagement. Only add it if the owner confirms that is what fixed the Dec 20 read. / decisions.md: record the YouTube `expect` change (@theupvoteorchestra to @upvoteorchestrachannel) with a date, as APPROVED only if the owner confirms it. If she doesn't confirm, revert the config and fix the key instead. / Handbook 'The team': add Publisher and Insights, which file reports but aren't listed, and note that the Editor reports as part of Workflow 01.
+• Next:
+   – Owner: check that the TELEGRAM_BOT_TOKEN secret is set, send the 5 pilot threads from the brief, and run Workflow 01 once by hand. That one run would also test Songwriter, Editor, Producer and the Lyria call.
+   – Owner to check: Songwriter, Editor and Producer filed 0 reports this week, and Workflow 01 has had no successful run.
+   – Owner: confirm the YouTube handle decision so decisions.md and config/social.json agree. Also answer the other open proposals above.
+   – Owner: say whether the Facebook insights permission was added, and decide on TikTok (connect now or leave it out for now).
+   – Insights: check that the Facebook Page's 0 followers is a real number. Once songs are posted, compare each week with the Dec 20 baseline (Instagram 0 posts / 0 followers, Facebook 0 posts / 0 followers).
+   – Manager: once songs exist, report the approval rate and the main skip reasons by genre and hook.
+• Blocked: nothing
+```
 
 ```
 [Insights] Finished — 2026-12-20 22:22 · Workflow 07
