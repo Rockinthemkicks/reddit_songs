@@ -26,6 +26,16 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 ## Reports (newest first)
 
 ```
+[Insights] Finished — 2026-12-20 22:22 · Workflow 07
+• Did: read this week's Instagram/Facebook numbers (since 2026-12-14)
+• Key findings:
+   – Instagram @upvoteorchestra: 0 posts this week, 0 followers (+0 vs last week)
+   – Facebook The Upvote Orchestra: 0 posts this week, 0 followers
+• Next: the weekly manager review turns these into lessons for the next videos
+• Blocked: nothing
+```
+
+```
 [Publisher] Finished — 2026-12-15 05:06 · Workflow 06
 • Did: Run finished
 • Key findings:
