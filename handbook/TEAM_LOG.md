@@ -14,9 +14,11 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 - **#10** (2026-12-14, Manager → Songwriter + Producer): When Workflow 01 skips because a secret is missing, say so in a report (at most once a day) so the Manager can see the blocker instead of silence. Don't claim the pipeline works until one real song has gone through end to end.
 - **#11** (2026-12-21, Manager → Insights): When a platform that failed last week reads cleanly, say what changed (e.g. the permission was added) in the report. If a clean read shows zeros for an account that already exists, say whether the zero is confirmed or may be a read gap. Do not use that week as a baseline until it is confirmed.
 - **#12** (2026-12-21, Manager → Manager): Write the Blocked line of the weekly review from the facts. List any core workflow with no report in the last 7 days, and any owner decisions or proposals still waiting. If the previous week's proposals have no recorded answer, carry them forward and say so.
+- **#13** (2026-12-23, Publisher → Publisher): Workflow 06 failed with: tiktok: ❌ "Upvote Orchestra" (display name) — WRONG ACCOUNT, expected @theupvoteorchestra. Check this before repeating the step.
 
 ## Recent problems
 
+- 2026-12-23 21:55 **Publisher** (workflow 06): tiktok: ❌ "Upvote Orchestra" (display name) — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1).
 - 2026-12-11 12:14 **Publisher** (workflow 06): youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1).
 - 2026-12-11 12:13 **Publisher** (workflow 06): youtube: ❌ Upvote Orchestra (@upvoteorchestrachannel) — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1).
 - 2026-12-09 15:06 **Publisher** (workflow 06): instagram: ❌ @upvoteorchestra — WRONG ACCOUNT, expected @theupvoteorchestra; Run failed (exit 1). Last output: [report] blocked: instagram: ❌ @upvoteorchestra — WRONG ACCOUNT, expected @theupvoteorchestra | [report] finding: tiktok: ➖ keys missing | ➖ youtube: keys missing | ✅ facebook: Page "The Up
@@ -26,6 +28,18 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 - 2026-12-07 23:25 **Songwriter + Producer** (workflow 01): Run failed (exit 1). Last output:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/home/runner/work/reddit_songs/reddit_songs/agent/telegram_api.py", line 12, in _call |     r.raise_for_status() |   File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py",
 
 ## Reports (newest first)
+
+```
+[Publisher] NEEDS ATTENTION — 2026-12-23 21:55 · Workflow 06
+• Key findings:
+   – youtube: ✅ Upvote Orchestra (@upvoteorchestrachannel)
+   – facebook: ✅ Page "The Upvote Orchestra"
+   – instagram: ✅ @upvoteorchestra
+• Blocked:
+   – tiktok: ❌ "Upvote Orchestra" (display name) — WRONG ACCOUNT, expected @theupvoteorchestra
+   – Run failed (exit 1).
+• Links: https://github.com/Rockinthemkicks/reddit_songs/actions/runs/51513124234
+```
 
 ```
 [Publisher] Finished — 2026-12-21 15:41 · Workflow 06
