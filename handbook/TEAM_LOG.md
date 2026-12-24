@@ -30,6 +30,17 @@ Written by the agents; rebuilt after every report. Raw data: `team_log/reports.j
 ## Reports (newest first)
 
 ```
+[Publisher] Finished — 2026-12-23 21:57 · Workflow 06
+• Did: Run finished
+• Key findings:
+   – youtube: ✅ Upvote Orchestra (@upvoteorchestrachannel)
+   – facebook: ✅ Page "The Upvote Orchestra"
+   – instagram: ✅ @upvoteorchestra
+   – tiktok: ✅ "Upvote Orchestra" (display name)
+• Blocked: nothing
+```
+
+```
 [Publisher] NEEDS ATTENTION — 2026-12-23 21:55 · Workflow 06
 • Key findings:
    – youtube: ✅ Upvote Orchestra (@upvoteorchestrachannel)
